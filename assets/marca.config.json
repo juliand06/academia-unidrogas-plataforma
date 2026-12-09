@@ -1,0 +1,54 @@
+{
+  "marca": "Academia Unidrogas",
+  "tagline": "Aprender para crecer",
+  "propiedadIntelectual": "UNIDROGAS S.A.S. y Dropopular S.A.S © 2024",
+  "colores": {
+    "primario": "#001954",
+    "primarioClaro": "#004B8D",
+    "cian": "#00A3E0",
+    "verde": "#0E7A4B",
+    "subtituloFondo": "rgba(0, 25, 84, 0.75)",
+    "fondo": "#FFFFFF",
+    "texto": "#0F172A"
+  },
+  "tipografia": {
+    "principal": "Poppins",
+    "secundaria": "Inter"
+  },
+  "formatosEntrega": [
+    { "id": "capsula", "nombre": "Cápsula de Aprendizaje", "duracion": "1 a 3 min" },
+    { "id": "microcurso", "nombre": "Microcurso", "duracion": "2 a 5 min por lección" },
+    { "id": "curso", "nombre": "Curso estándar", "duracion": "3 a 5 min por lección" },
+    { "id": "sesion_vivo", "nombre": "Sesión en Vivo", "duracion": "Resumen / cápsula" },
+    { "id": "guia", "nombre": "Guía Descargable", "duracion": "Material de apoyo" }
+  ],
+  "estilosNarrativos": [
+    { "id": "presentador_caso", "nombre": "Presentador + Caso de Ejemplo", "usaAvatar": true },
+    { "id": "storytelling", "nombre": "Storytelling / Inspiracional", "usaAvatar": false },
+    { "id": "motion_graphics", "nombre": "Explicativo con Motion Graphics", "usaAvatar": false },
+    { "id": "dramatizacion", "nombre": "Dramatización", "usaAvatar": true },
+    { "id": "documental", "nombre": "Documental / Testimonial", "usaAvatar": true }
+  ],
+  "plantillas": {
+    "horizontal": {
+      "relacionAspecto": "16:9",
+      "resolucion": "1080",
+      "ancho": 1920,
+      "alto": 1080,
+      "logo": "assets/logo-unidrogas.png",
+      "cortinillaEntrada": "assets/intro-horizontal.mp4",
+      "cortinillaSalida": "assets/outro-horizontal.mp4",
+      "bannerInferior": "assets/banner-horizontal.png"
+    },
+    "vertical": {
+      "relacionAspecto": "9:16",
+      "resolucion": "1080",
+      "ancho": 1080,
+      "alto": 1920,
+      "logo": "assets/logo-unidrogas.png",
+      "cortinillaEntrada": "assets/intro-vertical.mp4",
+      "cortinillaSalida": "assets/outro-vertical.mp4",
+      "bannerInferior": "assets/banner-vertical.png"
+    }
+  }
+}

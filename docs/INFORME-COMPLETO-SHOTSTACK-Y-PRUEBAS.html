@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Investigación y pruebas de Shotstack — Academia Unidrogas</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 16mm 18mm 16mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.58;
+      font-size: 10pt;
+    }
+    .header {
+      border-bottom: 3px solid #004b8d;
+      padding-bottom: 11px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 5px;
+      font-size: 18.5pt;
+      color: #002a52;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 10pt;
+      color: #475569;
+    }
+    h2 {
+      margin: 18px 0 7px;
+      font-size: 12.2pt;
+      color: #004b8d;
+      border-left: 4px solid #009fe3;
+      padding-left: 9px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p { margin: 0 0 10px; color: #334155; }
+    ul, ol { padding-left: 20px; margin: 5px 0 12px; color: #334155; }
+    li { margin-bottom: 5px; }
+    .keep-together {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 9pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    th {
+      background: #003865;
+      color: #ffffff;
+      text-align: left;
+      padding: 6.5px 8px;
+      font-weight: 600;
+    }
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8.8pt;
+      color: #0f172a;
+    }
+    .cierre {
+      background: #f0f7fc;
+      border-left: 4px solid #0e7a4b;
+      padding: 11px 14px;
+      margin-top: 16px;
+      font-size: 9.8pt;
+      color: #1e293b;
+      border-radius: 0 4px 4px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .footer-note {
+      margin-top: 20px;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 8.6pt;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>Investigación y pruebas de Shotstack para edición automatizada de videos</h1>
+    <p class="subtitle">Análisis de la plataforma, configuración desde Node.js y resultados de los videos demo generados para Academia Unidrogas.</p>
+  </header>
+
+  <h2>Qué es Shotstack</h2>
+  <p>
+    Shotstack es una plataforma en la nube pensada para editar videos de forma automática desde código. En lugar de abrir un programa de edición cada vez que se necesita un video nuevo, desde nuestro servidor en Node.js enviamos un archivo JSON con el orden de las escenas, los textos, los audios y las imágenes, y Shotstack se encarga de armar y entregar el archivo MP4 ya terminado.
+  </p>
+
+  <h2>APIs que ofrece la plataforma</h2>
+  <p>
+    Dentro de Shotstack el trabajo se divide en cuatro APIs, aunque para nuestro proyecto usamos principalmente las dos primeras:
+  </p>
+  <ul>
+    <li><strong>Edit API:</strong> recibe el JSON con la estructura del video (cortinillas, audio, video principal, logo, banners y subtítulos) y lo renderiza en MP4.</li>
+    <li><strong>Ingest API:</strong> permite subir archivos locales como un audio MP3 directo a la nube de Shotstack mediante una URL firmada, sin tener que montar un servidor público aparte.</li>
+    <li><strong>Serve API:</strong> sirve para alojar y entregar los videos ya terminados mediante un enlace.</li>
+    <li><strong>Create API:</strong> incluye herramientas internas de IA, pero en nuestro caso es opcional porque conectamos las voces y avatares con otros servicios especializados.</li>
+  </ul>
+
+  <h2>Cómo procesa los videos y maneja la marca</h2>
+  <p>
+    Por debajo, Shotstack procesa las capas del video en servidores en la nube usando la línea de tiempo que mandamos en JSON junto con HTML y CSS para los textos, subtítulos y banners. Esto facilita respetar los colores exactos, las fuentes y la ubicación del logo de Unidrogas sin hacer retoques manuales cada vez.
+  </p>
+  <p>
+    Cambiar entre formato horizontal (16:9 para plataforma web) y vertical (9:16 para celular o WhatsApp) no obliga a repetir todo el código; basta con ajustar la proporción en el JSON y las medidas de la plantilla. Además, Shotstack separa el ambiente de pruebas (Sandbox o <code>stage</code>) del ambiente de producción (<code>v1</code>). En pruebas los videos salen con marca de agua, pero sirven perfectamente para validar diseño, audio y tiempos antes de pasar a producción.
+  </p>
+
+  <h2>Cómo se configura en Node.js</h2>
+  <ol>
+    <li>Se guarda la clave de acceso (<code>x-api-key</code>) en las variables de entorno del servidor indicando si se trabaja en <code>stage</code> o en <code>v1</code>.</li>
+    <li>Se arma una plantilla base en JSON con la identidad visual de Academia Unidrogas (colores, logo, cortinillas, subtítulos y formato).</li>
+    <li>Al producir una cápsula, Node.js sube el audio local por Ingest API, envía el JSON a Edit API, consulta el estado hasta que termina y descarga el MP4 final en el servidor.</li>
+  </ol>
+
+  <h2>Cómo encaja en las pruebas de Unidrogas</h2>
+  <p>
+    Para la etapa de pruebas, Shotstack permite avanzar por niveles sin depender de tener todos los servicios pagos desde el primer día:
+  </p>
+  <ul>
+    <li>Primero se validan placas, colores, logo y formatos 16:9 y 9:16 en Sandbox usando HTML y CSS.</li>
+    <li>Luego se suma narración real en español (con ElevenLabs) a partir de guiones sacados de los manuales de Unidrogas, subiendo el MP3 por Ingest API.</li>
+    <li>Por último, cuando se conectan todos los módulos del proyecto (redacción con manuales y modelo de lenguaje, voz y presentador con avatar), Shotstack queda como el paso final que une todo y aplica la marca antes de revisión.</li>
+  </ul>
+
+  <div class="keep-together">
+    <h2>Resultados de las pruebas reales y videos demo</h2>
+    <p>
+      Durante las pruebas en Sandbox (<code>stage</code>) se ejecutaron cinco renders reales en alta definición conectando Node.js con Shotstack Edit API, Shotstack Ingest API y locución real generada en ElevenLabs (<code>eleven_multilingual_v2</code>). Todos los archivos MP4 descargaron completos y listos para reproducir.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Demo</th>
+          <th>Formato</th>
+          <th>Contenido probado</th>
+          <th>Tiempo de render</th>
+          <th>Resultado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Demo 1 y 2</td>
+          <td>16:9 HD</td>
+          <td>Placas corporativas base, tipografía y transiciones de prueba</td>
+          <td>10 a 13 s</td>
+          <td>MP4 limpio y descargado sin errores</td>
+        </tr>
+        <tr>
+          <td>Demo 3</td>
+          <td>16:9 HD</td>
+          <td>Cápsula de cadena de frío con voz femenina real (Sarah, ElevenLabs)</td>
+          <td>~16 s</td>
+          <td>Audio subido por Ingest API y sincronizado con láminas</td>
+        </tr>
+        <tr>
+          <td>Demo 4</td>
+          <td>16:9 HD</td>
+          <td>Cápsula de atención al cliente con voz masculina real (Roger, ElevenLabs)</td>
+          <td>~15 s</td>
+          <td>Locución clara, música suave y cortes parejos</td>
+        </tr>
+        <tr>
+          <td>Demo 5</td>
+          <td>9:16 Vertical</td>
+          <td>Cápsula vertical adaptada para celular y WhatsApp</td>
+          <td>20,1 s</td>
+          <td>Texto legible y buen encuadre vertical</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="keep-together">
+    <h2>Pruebas complementarias de voz y estado del flujo completo</h2>
+    <p>
+      Para alimentar los videos demo se realizaron cinco ensayos de locución en español con ElevenLabs probando voz masculina (Roger) y femenina (Sarah) con distintas combinaciones de estabilidad (0.35 a 0.75), velocidad (0.90 a 1.10) y formato (<code>mp3_44100_128</code> para publicación y <code>mp3_22050_32</code> para borradores livianos). Las respuestas llegaron en 1 a 1,3 segundos, y la voz femenina con estabilidad 0.65 en <code>mp3_44100_128</code> dio el mejor resultado para capacitación.
+    </p>
+    <p>
+      En paralelo se probó la integración con HeyGen migrando el cliente a la API v3 (<code>/v3/assets</code>, <code>/v3/avatars</code> y <code>/v3/videos</code>), verificando autenticación, subida de audio y listado de avatares; únicamente quedó pendiente la generación final del avatar hasta habilitar plan pago. Para no frenar las pruebas, en el portal local se dejó activo el <strong>modo híbrido</strong> (guion + ElevenLabs + Shotstack + subtítulos automáticos sincronizados) con reproductor integrado para ver cada video directamente en el navegador.
+    </p>
+  </div>
+
+  <div class="keep-together">
+    <h2>Resumen frente a los criterios revisados</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Punto revisado</th>
+          <th>Resultado comprobado en Shotstack</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Marca e insumos</td>
+          <td>Permite usar logos, fuentes, cortinillas, banners y subtítulos respetando el manual de marca.</td>
+        </tr>
+        <tr>
+          <td>Formatos H y V</td>
+          <td>Probado en 16:9 y 9:16 desde la misma integración cambiando solo la configuración.</td>
+        </tr>
+        <tr>
+          <td>Subida de audio local</td>
+          <td>Resuelto y probado con Ingest API sin necesidad de exponer el servidor local a internet.</td>
+        </tr>
+        <tr>
+          <td>Integración con Node.js</td>
+          <td>Funciona con peticiones HTTP estándar, sin librerías pesadas, y con reintentos ante cortes de red.</td>
+        </tr>
+        <tr>
+          <td>Operación</td>
+          <td>Corre en la nube bajo licencia SaaS, sin mantener servidores propios de renderizado.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="cierre">
+      <strong>Conclusión:</strong> Tanto la investigación como los cinco videos demo confirman que Shotstack es una opción sólida y práctica para automatizar las cápsulas de Academia Unidrogas. Se integra de forma directa con Node.js, permite validar todo en Sandbox en menos de 20 segundos por video y ya opera en modo híbrido con voz real y subtítulos automáticos mientras se incorpora el presentador virtual.
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Información basada sobre investigación y pruebas de Shotstack.
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Informe Técnico de Creatomate</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 18mm 18mm 18mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.52;
+      font-size: 10.2pt;
+      margin: 0;
+      padding: 0;
+    }
+    .header-band {
+      border-bottom: 3px solid #003865;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .header-band h1 {
+      margin: 0 0 5px 0;
+      font-size: 19pt;
+      color: #003865;
+      letter-spacing: -0.01em;
+    }
+    .header-band p {
+      margin: 0;
+      color: #475569;
+      font-size: 10.2pt;
+    }
+    h2 {
+      color: #003865;
+      font-size: 12.5pt;
+      margin-top: 18px;
+      margin-bottom: 7px;
+      border-left: 4px solid #009fe3;
+      padding-left: 9px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p {
+      margin: 0 0 9px 0;
+    }
+    ul {
+      margin: 5px 0 11px 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    .keep-together {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 9.2pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    th {
+      background-color: #003865;
+      color: #ffffff;
+      text-align: left;
+      padding: 6.5px 8px;
+      font-weight: 600;
+    }
+    td {
+      border-bottom: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+    .callout {
+      background: #f0f7fc;
+      border-left: 4px solid #003865;
+      padding: 10px 13px;
+      margin: 12px 0 14px 0;
+      border-radius: 0 4px 4px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .callout strong {
+      color: #003865;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9pt;
+      color: #0f172a;
+    }
+    .note {
+      font-size: 9pt;
+      color: #475569;
+      margin-top: -6px;
+      margin-bottom: 12px;
+    }
+    .footer-note {
+      margin-top: 20px;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 8.6pt;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-band">
+    <h1>Evaluación técnica de Creatomate</h1>
+    <p>Funcionamiento de la API, consumo de créditos, planes, límites técnicos e integración desde Node.js.</p>
+  </div>
+
+  <h2>Cómo funciona la plataforma</h2>
+  <p>
+    Creatomate opera a través de una API REST. Cada video o imagen que se genera corresponde a una petición HTTP, igual que la creación o modificación de plantillas. Como todo pasa por solicitudes estándar, se puede conectar desde cualquier lenguaje de programación, incluido Node.js.
+  </p>
+  <ul>
+    <li><strong>Seguimiento del render:</strong> según la duración y calidad, el proceso puede tardar desde unos segundos hasta varios minutos. Se puede configurar un <code>webhook_url</code> para recibir el aviso automático al terminar o consultar el estado con una petición <code>GET</code> usando el ID del trabajo.</li>
+    <li><strong>Trabajo con o sin plantillas:</strong> permite usar plantillas prediseñadas o armar el video completo desde código con <strong>RenderScript</strong>, su formato en JSON.</li>
+    <li><strong>Otras formas de uso:</strong> además de la API directa, se integra con Zapier, Make, n8n, hojas de cálculo y formularios compartibles.</li>
+    <li><strong>Escenas variables:</strong> con formularios compartibles conviene mantener una estructura fija. Si se necesita cambiar la cantidad de escenas según el guion, se puede hacer desde código (Node.js) o n8n reemplazando el contenido de la composición mediante <code>Composicion.elements</code>; esa flexibilidad no está disponible en Zapier ni en Make.</li>
+  </ul>
+
+  <div class="keep-together">
+    <h2>Consumo estimado de créditos</h2>
+    <p>
+      El consumo se calcula con la fórmula <code>(ancho × alto × FPS × segundos) ÷ 100.000.000</code>. Como referencia rápida, un video de 5 minutos consume cerca de 70 créditos en 720p a 25 fps y 187 créditos en 1080p a 30 fps. Las pruebas gratuitas no requieren tarjeta, pero se entregan en resolución de vista previa.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Calidad</th>
+          <th>Créditos por 5 min</th>
+          <th>Créditos por 15 min</th>
+          <th>Créditos por 18 min</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>720p a 25 fps</td>
+          <td>70</td>
+          <td>208</td>
+          <td>249</td>
+        </tr>
+        <tr>
+          <td>720p a 30 fps</td>
+          <td>83</td>
+          <td>249</td>
+          <td>299</td>
+        </tr>
+        <tr>
+          <td>1080p a 25 fps</td>
+          <td>156</td>
+          <td>467</td>
+          <td>560</td>
+        </tr>
+        <tr>
+          <td>1080p a 30 fps</td>
+          <td>187</td>
+          <td>560</td>
+          <td>672</td>
+        </tr>
+        <tr>
+          <td>4K a 30 fps</td>
+          <td>747</td>
+          <td>2.240</td>
+          <td>2.688</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="keep-together">
+    <h2>Comparativo de consumo por duración del video</h2>
+    <p>
+      La siguiente tabla estima el gasto por video en una sola generación (sin contar correcciones ni reintentos) para cápsulas de 5 y 18 minutos combinando las herramientas del flujo:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Herramienta y calidad</th>
+          <th>Video de 5 minutos</th>
+          <th>Video de 18 minutos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ElevenLabs (créditos aprox.)</td>
+          <td>5.000</td>
+          <td>18.000</td>
+        </tr>
+        <tr>
+          <td>HeyGen, Avatar III (video)</td>
+          <td>20</td>
+          <td>72</td>
+        </tr>
+        <tr>
+          <td>HeyGen, Avatar IV (foto)</td>
+          <td>80</td>
+          <td>288</td>
+        </tr>
+        <tr>
+          <td>HeyGen, Avatar IV (video)</td>
+          <td>155</td>
+          <td>558</td>
+        </tr>
+        <tr>
+          <td>HeyGen, Avatar 6 Turbo (1080p)</td>
+          <td>100</td>
+          <td>360</td>
+        </tr>
+        <tr>
+          <td>Creatomate, 720p a 25 fps</td>
+          <td>70</td>
+          <td>249</td>
+        </tr>
+        <tr>
+          <td>Creatomate, 720p a 30 fps</td>
+          <td>83</td>
+          <td>299</td>
+        </tr>
+        <tr>
+          <td>Creatomate, 1080p a 25 fps</td>
+          <td>156</td>
+          <td>560</td>
+        </tr>
+        <tr>
+          <td>Creatomate, 1080p a 30 fps</td>
+          <td>187</td>
+          <td>672</td>
+        </tr>
+        <tr>
+          <td>Creatomate, 4K a 30 fps</td>
+          <td>747</td>
+          <td>2.688</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">
+      Nota: los créditos de cada plataforma son independientes y no se suman entre sí. En HeyGen el cálculo asume que el avatar permanece en pantalla durante todo el video.
+    </p>
+  </div>
+
+  <div class="keep-together">
+    <h2>Planes y costos de Creatomate</h2>
+    <p>
+      Con el plan Essential alcanzan 3 videos de 15 minutos en 1080p a 30 fps sin margen para correcciones. Un solo video de 15 minutos en 4K (2.240 créditos) supera todo el cupo mensual de ese plan. Cuando los créditos llegan a cero, los renders se detienen hasta el siguiente ciclo o una ampliación de plan.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Plan</th>
+          <th>Créditos al mes</th>
+          <th>Almacenamiento</th>
+          <th>Precio mensual (pago anual)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Essential</td>
+          <td>2.000</td>
+          <td>5 GB</td>
+          <td>US$45</td>
+        </tr>
+        <tr>
+          <td>Growth</td>
+          <td>10.000</td>
+          <td>50 GB</td>
+          <td>US$108</td>
+        </tr>
+        <tr>
+          <td>Beyond</td>
+          <td>50.000</td>
+          <td>500 GB</td>
+          <td>US$274</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">
+      Referencia oficial: creatomate.com/pricing. Los valores corresponden a facturación anual; en modalidad mensual el costo por mes es mayor.
+    </p>
+  </div>
+
+  <div class="keep-together">
+    <h2>Aspectos clave para presupuestar</h2>
+    <ul>
+      <li><strong>Costo de correcciones:</strong> volver a renderizar un video completo de 15 minutos en 1080p a 30 fps vuelve a consumir 560 créditos. Conviene revisar el guion y las vistas previas antes de lanzar el render final.</li>
+      <li><strong>Pruebas económicas:</strong> una imagen fija de prueba gasta 1 crédito, y renderizar a media escala consume cerca de una cuarta parte del costo normal.</li>
+      <li><strong>Plan gratuito:</strong> ofrece 50 créditos iniciales y vistas previas limitadas a 480p.</li>
+      <li><strong>Retención de archivos:</strong> los videos terminados se eliminan automáticamente a los 30 días, por lo que deben descargarse y guardarse en el almacenamiento propio al finalizar cada render.</li>
+    </ul>
+  </div>
+
+  <div class="keep-together">
+    <h2>Integración con Node.js y límites técnicos</h2>
+    <p>
+      El procesamiento ocurre por completo en la nube de Creatomate; el servidor local solo envía la solicitud y descarga el archivo final. Para integrarlo en Node.js 18 o superior se recomienda consumir directamente la API REST v2 con <code>fetch</code> nativo (sin instalar dependencias extra), ya que el SDK de npm aún apunta a la versión anterior de la API. El flujo estándar es enviar <code>POST /v2/renders</code>, recibir respuesta <code>202 Accepted</code> y esperar el resultado mediante webhook o consulta por ID.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Aspecto</th>
+          <th>Límite o comportamiento</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Tiempo de render</td>
+          <td>De segundos a varios minutos según duración, resolución, FPS y animaciones</td>
+        </tr>
+        <tr>
+          <td>Máximo por tarea</td>
+          <td>15 minutos de procesamiento por render</td>
+        </tr>
+        <tr>
+          <td>Límite de peticiones</td>
+          <td>30 solicitudes cada 10 segundos por cuenta (compartidas entre todos los proyectos)</td>
+        </tr>
+        <tr>
+          <td>Tamaño de la petición</td>
+          <td>Máximo 2 MB por JSON enviado</td>
+        </tr>
+        <tr>
+          <td>Cuadros por segundo</td>
+          <td>Máximo 60 fps</td>
+        </tr>
+        <tr>
+          <td>Archivos terminados</td>
+          <td>Se conservan por un máximo de 30 días</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="keep-together">
+    <h2>Buenas prácticas para producción</h2>
+    <ul>
+      <li><strong>Usar webhooks:</strong> configurar <code>webhook_url</code> evita hacer consultas repetitivas mientras se procesan videos largos.</li>
+      <li><strong>Validar sin gastar créditos:</strong> enviar <code>dry_run: true</code> permite verificar la estructura del JSON antes de renderizar.</li>
+      <li><strong>Revisar alertas de respuesta:</strong> validar siempre los campos <code>errors</code> y <code>warnings</code>, porque una advertencia no detiene el render y podría consumir créditos en un video incompleto.</li>
+      <li><strong>Controlar volumen alto:</strong> encolar los trabajos en el backend y, ante un código HTTP <code>429</code>, respetar el tiempo indicado en la cabecera <code>Retry-After</code>.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Recomendación práctica:</strong> para cápsulas formativas de 5 a 15 minutos, trabajar en <strong>1080p a 25 o 30 fps</strong> (o 720p para pruebas internas) ofrece el mejor equilibrio entre nitidez y consumo. Si se producen pocos videos al mes, el plan <strong>Essential</strong> sirve para arrancar validando primero con <code>dry_run</code> y borradores a media escala; para producción continua o videos con varias rondas de cambios, el plan <strong>Growth</strong> evita quedar bloqueado a mitad de mes.
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Información basada en la investigación técnica de Creatomate y su API REST v2.
+  </div>
+
+</body>
+</html>

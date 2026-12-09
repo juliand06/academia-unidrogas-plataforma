@@ -1,0 +1,37 @@
+# Dependencias
+node_modules/
+frontend/node_modules/
+remotion-studio/node_modules/
+
+# Builds compilados
+public/assets/
+remotion-studio/build/
+remotion-studio/out/
+
+# Variables de entorno y secretos (NUNCA subir a Git)
+.env
+.env.local
+.env.*.local
+
+# Base de datos SQLite local y respaldos
+database/*.db
+database/*.db-*
+database/backups/
+
+# Artefactos multimedia generados y archivos pesados de marca
+output/*
+!output/.gitkeep
+assets/edicion-base/
+assets/insumos-shotstack.json
+assets/personaje-unidrogas-3d.jpg
+remotion-studio/public/
+
+# Logs y temporales
+cookies.txt
+payload.json
+*.log
+.DS_Store
+Thumbs.db
+
+# Workflows de GitHub Actions (subir manualmente desde GitHub si se requiere)
+.github/workflows/

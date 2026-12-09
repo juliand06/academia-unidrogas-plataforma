@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ensayo Técnico de APIs - Academia Unidrogas</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 16mm 18mm 16mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.5;
+      font-size: 10pt;
+      margin: 0;
+      padding: 0;
+    }
+    .header-band {
+      border-bottom: 3px solid #003865;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .header-band h1 {
+      margin: 0 0 5px 0;
+      font-size: 18pt;
+      color: #003865;
+      letter-spacing: -0.01em;
+    }
+    .header-band p {
+      margin: 0;
+      color: #475569;
+      font-size: 10pt;
+    }
+    h2 {
+      color: #003865;
+      font-size: 12.2pt;
+      margin-top: 18px;
+      margin-bottom: 7px;
+      border-left: 4px solid #009fe3;
+      padding-left: 9px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h3 {
+      color: #0f172a;
+      font-size: 10.6pt;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p {
+      margin: 0 0 9px 0;
+    }
+    ul, ol {
+      margin: 5px 0 11px 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    .keep-together {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 8.8pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    th {
+      background-color: #003865;
+      color: #ffffff;
+      text-align: left;
+      padding: 6px 7px;
+      font-weight: 600;
+    }
+    td {
+      border-bottom: 1px solid #cbd5e1;
+      padding: 5.5px 7px;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.1pt;
+      line-height: 1.42;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 6px 0 12px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8.8pt;
+      color: #0f172a;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+    .callout {
+      background: #f0f7fc;
+      border-left: 4px solid #003865;
+      padding: 10px 13px;
+      margin: 12px 0 14px 0;
+      border-radius: 0 4px 4px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .callout strong {
+      color: #003865;
+    }
+    .note {
+      font-size: 8.8pt;
+      color: #475569;
+      margin-top: -6px;
+      margin-bottom: 12px;
+    }
+    .footer-note {
+      margin-top: 20px;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-band">
+    <h1>Documento de ensayo técnico de APIs</h1>
+    <p>Pasos ejecutados, código de integración en Node.js, consumo real medido y problemas resueltos con ElevenLabs, Shotstack y HeyGen.</p>
+  </div>
+
+  <h2>1. Pasos ejecutados durante el ensayo</h2>
+  <p>
+    Las pruebas se realizaron sobre Node.js 22 usando <code>fetch</code> nativo, sin SDKs pesados, y guardando las credenciales en variables de entorno (<code>.env</code>). Se probó cada proveedor por separado antes de conectarlos al flujo del portal de Academia Unidrogas:
+  </p>
+  <ol>
+    <li><strong>Configuración base:</strong> creación del archivo <code>.env</code> con las llaves de ElevenLabs, Shotstack (entorno <code>stage</code>) y HeyGen, más una capa común de reintentos HTTP (<code>fetchConReintentos</code>) para tolerar cortes momentáneos de red.</li>
+    <li><strong>Ensayo de locución con ElevenLabs:</strong> consulta del catálogo de voces en <code>GET /v1/voices</code> y ejecución de cinco pruebas reales en español con el modelo <code>eleven_multilingual_v2</code>, variando voz (masculina y femenina), estabilidad, velocidad y calidad MP3.</li>
+    <li><strong>Ensayo de subida y edición con Shotstack:</strong> envío del archivo MP3 local mediante la <strong>Ingest API</strong> (solicitud de URL firmada, carga por <code>PUT</code> y espera hasta estado <code>ready</code>) y renderizado de cinco cápsulas en alta definición (formatos 16:9 y 9:16) usando la <strong>Edit API</strong> con placas corporativas, música suave y subtítulos sincronizados.</li>
+    <li><strong>Ensayo de avatar con HeyGen:</strong> validación de credenciales y migración de rutas antiguas hacia la <strong>API v3</strong> (<code>/v3/assets</code>, <code>/v3/avatars</code> y <code>/v3/videos</code>). Se verificó la subida del audio real y el listado de avatares antes de probar la orden final de render.</li>
+    <li><strong>Integración en modo híbrido:</strong> conexión del flujo ElevenLabs + Shotstack dentro del portal web (<code>MODO_HIBRIDO=true</code>) para generar y reproducir cápsulas reales directamente en el navegador mientras se habilita el saldo de HeyGen.</li>
+  </ol>
+
+  <h2>2. Código base utilizado en Node.js</h2>
+  <p>
+    A continuación se incluyen los bloques reales que ejecuta el proyecto para cada API (todas las llaves se leen desde <code>process.env</code>).
+  </p>
+
+  <div class="keep-together">
+    <h3>ElevenLabs: generación de locución en español</h3>
+    <pre><code>const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=${outputFormat}`;
+
+const resp = await fetch(url, {
+  method: 'POST',
+  headers: {
+    'xi-api-key': process.env.ELEVENLABS_API_KEY,
+    'Content-Type': 'application/json',
+    Accept: 'audio/mpeg',
+  },
+  body: JSON.stringify({
+    text: guion,
+    model_id: 'eleven_multilingual_v2',
+    voice_settings: { stability: 0.65, similarity_boost: 0.75, speed: 1.0 },
+  }),
+});
+
+const bufferAudio = Buffer.from(await resp.arrayBuffer());
+await fs.writeFile('output/locucion.mp3', bufferAudio);</code></pre>
+  </div>
+
+  <div class="keep-together">
+    <h3>Shotstack Ingest API: subida del audio local sin servidor público</h3>
+    <pre><code>const baseIngest = 'https://api.shotstack.io/ingest/stage';
+
+// 1. Solicitar URL firmada de carga
+const initRes = await fetch(`${baseIngest}/upload`, {
+  method: 'POST',
+  headers: { Accept: 'application/json', 'x-api-key': process.env.SHOTSTACK_API_KEY },
+});
+const { data } = await initRes.json();
+const { id: uploadId, attributes: { url: signedUrl } } = data;
+
+// 2. Subir el binario MP3 directo al almacenamiento temporal (sin x-api-key)
+const audioBuffer = await fs.readFile('output/locucion.mp3');
+await fetch(signedUrl, { method: 'PUT', body: audioBuffer });
+
+// 3. Consultar hasta que el archivo quede listo y obtener su URL interna
+const srcRes = await fetch(`${baseIngest}/sources/${uploadId}`, {
+  headers: { Accept: 'application/json', 'x-api-key': process.env.SHOTSTACK_API_KEY },
+});
+const audioUrlPublica = (await srcRes.json()).data.attributes.source;</code></pre>
+  </div>
+
+  <div class="keep-together">
+    <h3>Shotstack Edit API: envío del timeline y consulta de estado</h3>
+    <pre><code>const baseEdit = 'https://api.shotstack.io/edit/stage';
+
+// Enviar timeline con placas, audio de ElevenLabs y subtítulos
+const renderRes = await fetch(`${baseEdit}/render`, {
+  method: 'POST',
+  headers: {
+    'x-api-key': process.env.SHOTSTACK_API_KEY,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    timeline: {
+      background: '#003865',
+      tracks: [
+        { clips: subtitulosClips }, // Subtítulos sincronizados
+        { clips: [{ asset: { type: 'audio', src: audioUrlPublica }, start: 2, length: duracion }] },
+        { clips: escenasCorporativas },
+      ],
+    },
+    output: { format: 'mp4', resolution: 'hd', aspectRatio: '16:9' },
+  }),
+});
+const renderId = (await renderRes.json()).response.id;
+
+// Polling cada 5 segundos hasta status === 'done'
+const stRes = await fetch(`${baseEdit}/render/${renderId}`, {
+  headers: { 'x-api-key': process.env.SHOTSTACK_API_KEY },
+});
+const { status, url: mp4Url } = (await stRes.json()).response;</code></pre>
+  </div>
+
+  <div class="keep-together">
+    <h3>HeyGen API v3: catálogo de avatares y solicitud de video</h3>
+    <pre><code>// 1. Listar avatares disponibles en v3
+const avRes = await fetch('https://api.heygen.com/v3/avatars?limit=30', {
+  headers: { 'x-api-key': process.env.HEYGEN_API_KEY, Accept: 'application/json' },
+});
+
+// 2. Enviar solicitud de video con audio externo (requiere créditos activos)
+const genRes = await fetch('https://api.heygen.com/v3/videos', {
+  method: 'POST',
+  headers: {
+    'x-api-key': process.env.HEYGEN_API_KEY,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    type: 'avatar',
+    avatar_id: avatarId,
+    aspect_ratio: '16:9',
+    audio_url: audioUrlPublica,
+  }),
+});</code></pre>
+  </div>
+
+  <h2>3. Consumo real medido y proyección</h2>
+
+  <div class="keep-together">
+    <h3>ElevenLabs (5 ensayos reales)</h3>
+    <p>
+      Cada carácter enviado al modelo <code>eleven_multilingual_v2</code> equivale a 1 crédito. En las cinco pruebas la respuesta tardó entre 1,0 y 1,3 segundos y el consumo real se ubicó entre <strong>816 y 990 caracteres por minuto</strong> según la velocidad elegida.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Prueba</th>
+          <th>Voz</th>
+          <th>Estab. / Vel.</th>
+          <th>Formato</th>
+          <th>Caracteres</th>
+          <th>Duración</th>
+          <th>Peso</th>
+          <th>Créd. / min</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Roger (masc.)</td>
+          <td>0.60 / 1.00</td>
+          <td>mp3_44100_128</td>
+          <td>226</td>
+          <td>14,8 s</td>
+          <td>236 KB</td>
+          <td>916</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Sarah (fem.)</td>
+          <td>0.65 / 1.00</td>
+          <td>mp3_44100_128</td>
+          <td>496</td>
+          <td>35,7 s</td>
+          <td>570,7 KB</td>
+          <td>834</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Roger (masc.)</td>
+          <td>0.35 / 1.00</td>
+          <td>mp3_44100_128</td>
+          <td>132</td>
+          <td>8,8 s</td>
+          <td>137,6 KB</td>
+          <td>900</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Roger (masc.)</td>
+          <td>0.75 / 0.90</td>
+          <td>mp3_44100_128</td>
+          <td>132</td>
+          <td>9,7 s</td>
+          <td>151,9 KB</td>
+          <td>816</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Roger (masc.)</td>
+          <td>0.60 / 1.10</td>
+          <td>mp3_22050_32</td>
+          <td>132</td>
+          <td>8,0 s</td>
+          <td>31,3 KB</td>
+          <td>990</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">
+      Consumo total acumulado en el ensayo: 1.118 caracteres (~77 segundos de audio). Con este promedio (~900 créditos/min), una cápsula de 5 minutos consume cerca de 4.500 caracteres y una de 15 minutos cerca de 13.500.
+    </p>
+  </div>
+
+  <div class="keep-together">
+    <h3>Shotstack y HeyGen</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Servicio</th>
+          <th>Pruebas ejecutadas</th>
+          <th>Consumo real en ensayo</th>
+          <th>Tiempos / estado observado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Shotstack Sandbox (<code>stage</code>)</td>
+          <td>5 videos HD (4 en 16:9 y 1 en 9:16) + 2 subidas Ingest</td>
+          <td>0 créditos de producción (entorno sandbox gratuito con marca de agua)</td>
+          <td>Renders entre 10 y 20,1 segundos; descarga MP4 completa sin errores</td>
+        </tr>
+        <tr>
+          <td>HeyGen API v3</td>
+          <td>Autenticación, subida de audio en <code>/v3/assets</code>, listado <code>/v3/avatars</code> y prueba en <code>/v3/videos</code></td>
+          <td>0 minutos renderizados (plan gratuito sin cuota de render por API)</td>
+          <td>Subida y listado OK; el render devuelve <code>HTTP 402 insufficient_credit</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. Problemas encontrados y solución aplicada</h2>
+  <ul>
+    <li>
+      <strong>Rutas antiguas retiradas en HeyGen (<code>HTTP 410</code>):</strong> los endpoints documentados en guías anteriores (<code>/v1/asset</code>, <code>/v2/avatars</code> y <code>/v2/video/generate</code>) ya no responden. Se migró el cliente completo a la API v3 (<code>/v3/assets</code>, <code>/v3/avatars</code> y <code>/v3/videos</code>).
+    </li>
+    <li>
+      <strong>Bloqueo de render en cuenta gratuita de HeyGen (<code>HTTP 402</code>):</strong> aunque la autenticación y la carga de audio funcionan, la generación de video exige saldo pago. Se implementó el <code>MODO_HIBRIDO=true</code> para producir cápsulas reales con ElevenLabs + Shotstack sin frenar al equipo mientras se aprueba presupuesto.
+    </li>
+    <li>
+      <strong>Acceso al audio local desde la nube de Shotstack:</strong> al trabajar en <code>localhost</code>, Shotstack no podía descargar el MP3 del equipo. Se resolvió integrando la <strong>Ingest API</strong> (URL firmada + <code>PUT</code> binario), evitando exponer el computador a internet.
+    </li>
+    <li>
+      <strong>Microcorte de red en un render vertical:</strong> una petición de Shotstack falló con <code>fetch failed</code> durante la prueba en 9:16. Al centralizar las llamadas en <code>fetchConReintentos</code> con espera progresiva, el reintento completó en 20,1 segundos.
+    </li>
+    <li>
+      <strong>Restricciones del entorno local en Windows:</strong> la política de seguridad del equipo (WDAC) bloqueó binarios nativos <code>.node</code> al compilar el frontend, y el SQLite integrado de Node 22 no trae el módulo <code>fts5</code>. Se resolvieron cambiando el empaquetador a <code>esbuild-wasm</code> y usando búsqueda BM25 en JavaScript puro sobre tablas estándar.
+    </li>
+  </ul>
+
+  <div class="callout">
+    <strong>Conclusión del ensayo:</strong> la cadena de voz (ElevenLabs) y postproducción (Shotstack) ya funciona de punta a punta en español con tiempos rápidos y calidad lista para capacitación. El único paso pendiente para activar el presentador virtual es cargar créditos en HeyGen, cuya integración en API v3 ya quedó conectada y verificada hasta el punto de cobro.
+  </div>
+
+  <div class="footer-note">
+    Información basada en las pruebas técnicas ejecutadas sobre el proyecto Academia Unidrogas.
+  </div>
+
+</body>
+</html>

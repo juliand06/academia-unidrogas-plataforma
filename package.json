@@ -1,0 +1,33 @@
+{
+  "name": "academia-unidrogas-plataforma",
+  "version": "2.1.0",
+  "description": "Plataforma integral de producción audiovisual con autenticación, roles, RAG, SQLite con migraciones, pipeline asíncrono y React 18",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "dev": "node --no-warnings --watch src/server.js",
+    "build:frontend": "npm --prefix frontend run build",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "crear-admin": "node --no-warnings scripts/crear-admin.js",
+    "seed": "node --no-warnings scripts/seed.js",
+    "backup": "node --no-warnings scripts/backup.js",
+    "probar-shotstack": "node --no-warnings scripts/probar-shotstack.js",
+    "prueba-gratis": "node --no-warnings scripts/prueba-educativa-gratis.js",
+    "prueba-completa": "node --no-warnings scripts/prueba-completa-real.js",
+    "test": "node --no-warnings --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pino": "^9.6.0",
+    "zod": "^3.24.2"
+  }
+}

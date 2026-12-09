@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investigación sobre Shotstack — Academia Unidrogas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+      background: #f3f6fa;
+      line-height: 1.65;
+    }
+    .doc {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 40px 48px;
+    }
+    .header {
+      border-bottom: 2px solid #004b8d;
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    h1 { margin: 0; font-size: 22px; color: #002a52; }
+    h2 {
+      margin: 24px 0 8px;
+      font-size: 15.5px;
+      color: #004b8d;
+    }
+    p, li { font-size: 14px; color: #334155; }
+    p { margin: 0 0 12px; }
+    ul, ol { padding-left: 20px; margin: 6px 0 14px; }
+    li { margin-bottom: 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 13px;
+    }
+    th {
+      background: #eef5fc;
+      color: #002a52;
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+    }
+    td {
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .cierre {
+      background: #f8fafc;
+      border-left: 4px solid #0e7a4b;
+      padding: 13px 16px;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #1e293b;
+    }
+    .print-btn {
+      background: #004b8d;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .doc { border: none; padding: 10px 18px; }
+      .print-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <article class="doc">
+    <header class="header">
+      <h1>Investigación de Shotstack para edición automatizada de videos</h1>
+      <button class="print-btn" onclick="window.print()">Guardar como PDF</button>
+    </header>
+
+    <h2>Qué es Shotstack</h2>
+    <p>Shotstack es una plataforma en la nube pensada para editar videos de forma automática desde código. En lugar de abrir un programa de edición cada vez que se necesita un video nuevo, desde nuestro servidor en Node.js enviamos un archivo JSON con el orden de las escenas, los textos, los audios y las imágenes, y Shotstack se encarga de armar y entregar el archivo MP4 ya terminado.</p>
+
+    <h2>APIs que ofrece la plataforma</h2>
+    <p>Dentro de Shotstack el trabajo se divide en cuatro APIs, aunque para nuestro proyecto solo necesitamos usar principalmente las dos primeras:</p>
+    <ul>
+      <li>Edit API, que es donde enviamos el JSON con la estructura del video (cortinillas, audio, video principal, logo y banners) para que lo renderice en MP4.</li>
+      <li>Ingest API, que nos deja subir archivos locales como un audio MP3 directo a la nube de Shotstack sin tener que montar otro servidor aparte.</li>
+      <li>Serve API, que sirve para alojar y entregar los videos ya terminados mediante un enlace.</li>
+      <li>Create API, que trae herramientas internas de IA, pero en nuestro caso es opcional porque podemos conectar las voces y avatares directamente con otros servicios.</li>
+    </ul>
+
+    <h2>Cómo procesa los videos</h2>
+    <p>Por debajo, Shotstack procesa las capas del video en servidores en la nube usando la línea de tiempo que le mandamos en JSON junto con HTML y CSS para los textos y banners. Eso ayuda mucho porque permite respetar los colores exactos, las fuentes y la ubicación del logo sin tener que hacer retoques manuales cada vez.</p>
+
+    <h2>Manejo de marca y formatos horizontal y vertical</h2>
+    <p>La plataforma permite trabajar con los insumos de marca de Unidrogas: logos en PNG o SVG, fuentes propias, cortinillas de entrada y salida en video y banners inferiores. Además, cambiar entre formato horizontal (16:9 para plataforma web) y vertical (9:16 para celular) no obliga a repetir todo el código; solo se cambia la proporción en el JSON y se ajustan las medidas del diseño.</p>
+    <p>Otro punto práctico es que Shotstack separa el ambiente de pruebas (Sandbox o <code>stage</code>) del ambiente de producción (<code>v1</code>). En pruebas los videos salen con marca de agua, pero sirven perfectamente para validar cómo queda el diseño antes de pasar a producción.</p>
+
+    <h2>Cómo se configura en Node.js</h2>
+    <p>La integración es bastante directa y se resuelve en tres pasos:</p>
+    <ol>
+      <li>Se guarda la clave de acceso (<code>x-api-key</code>) en las variables de entorno del servidor indicando si se trabaja en <code>stage</code> o en <code>v1</code>.</li>
+      <li>Se arma una plantilla base en JSON con la identidad visual de Academia Unidrogas (colores, logo, cortinillas y tamaño).</li>
+      <li>Cuando se genera una cápsula, Node.js sube el audio por Ingest API, manda el JSON a Edit API, consulta cuándo termina el render y descarga el MP4 final.</li>
+    </ol>
+
+    <h2>Cómo puede funcionar en las pruebas de Unidrogas</h2>
+    <p>Para la etapa de pruebas con Unidrogas, Shotstack encaja muy bien porque podemos probarlo por niveles sin depender de tener todo listo desde el primer día:</p>
+    <ul>
+      <li>Primero podemos hacer pruebas solo visuales en Sandbox, usando video base o pantallas en HTML y CSS para revisar con el equipo cómo quedan el logo, los colores, las cortinillas y los tamaños 16:9 y 9:16.</li>
+      <li>Luego podemos sumarle narración en español (por ejemplo con ElevenLabs) usando guiones sacados de los manuales de Unidrogas, subiendo el MP3 por Ingest API para que el video salga ya con voz real.</li>
+      <li>Por último, cuando se conecten todos los modelos del proyecto (redacción con RAG y modelo de lenguaje, voz y presentador con avatar), Shotstack queda simplemente como el paso final que une todo y le pone la marca de Unidrogas antes de revisión.</li>
+    </ul>
+
+    <h2>Resumen frente a los criterios revisados</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Punto revisado</th>
+          <th>Lo que encontramos en Shotstack</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Marca e insumos</td><td>Permite usar logos, fuentes, cortinillas y banners respetando el manual de marca.</td></tr>
+        <tr><td>Formatos H y V</td><td>Soporta 16:9 y 9:16 desde la misma integración cambiando solo la configuración.</td></tr>
+        <tr><td>Integración con Node.js</td><td>Funciona con peticiones HTTP normales, sin dependencias pesadas, y soporta webhooks.</td></tr>
+        <tr><td>Operación</td><td>Corre en la nube bajo licencia SaaS, así que no toca mantener servidores propios de renderizado.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="cierre">
+      <strong>Conclusión:</strong> Por lo revisado en esta investigación, Shotstack es una opción práctica para automatizar la edición de los videos de Academia Unidrogas. Se integra sin complicaciones con Node.js, permite probar todo en Sandbox antes de pasar a producción y facilita mantener la misma identidad de marca tanto en formato horizontal como vertical.
+    </div>
+  </article>
+</body>
+</html>

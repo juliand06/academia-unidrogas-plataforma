@@ -1,0 +1,10 @@
+node_modules
+frontend/node_modules
+.git
+.env
+database/*.db
+database/*.db-*
+database/backups
+output/*
+tests
+*.zip
