@@ -65,6 +65,10 @@ async function obtenerAvatares() {
       avatar_id: id,
       avatar_name: `${esOficial ? '★ ' : ''}${a.name || a.avatar_name || id}${esOficial ? ' (Oficial Academia)' : ''}${a.preferred_orientation ? ` · ${a.preferred_orientation === 'portrait' ? '9:16' : '16:9'}` : ''}`,
       oficial: esOficial,
+      preview_image_url: a.preview_image_url || null,
+      preferred_orientation: a.preferred_orientation || 'landscape',
+      gender: a.gender || '',
+      engines: Array.isArray(a.supported_api_engines) ? a.supported_api_engines : [],
     });
   }
 

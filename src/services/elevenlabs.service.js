@@ -96,6 +96,12 @@ async function obtenerVoces() {
     voces: lista.map((v) => ({
       voice_id: v.voice_id,
       name: `${v.category === 'cloned' ? '★ ' : ''}${v.name}${v.labels?.accent?.includes('colombian') ? ' · CO' : ''}`,
+      category: v.category || 'premade',
+      accent: v.labels?.accent || '',
+      language: v.labels?.language || '',
+      gender: v.labels?.gender || '',
+      use_case: v.labels?.use_case || '',
+      preview_url: v.preview_url || null,
     })),
   };
 }
