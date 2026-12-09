@@ -37,6 +37,8 @@ export default function App() {
   // Navegación
   const [vista, setVista] = useState('nuevo');
   const [videoSeleccionado, setVideoSeleccionado] = useState(null);
+  const [vozPreseleccionada, setVozPreseleccionada] = useState('');
+  const [avatarPreseleccionado, setAvatarPreseleccionado] = useState('');
 
   // Datos compartidos
   const [catalogos, setCatalogos] = useState({ voces: [], avatares: [] });
@@ -256,6 +258,8 @@ export default function App() {
               usuario={usuario}
               catalogos={catalogos}
               videoInicial={videoSeleccionado}
+              vozPreseleccionada={vozPreseleccionada}
+              avatarPreseleccionado={avatarPreseleccionado}
               onVideoActualizado={cargarDatosEstudio}
               onRefrescarCreditos={cargarCreditos}
             />
@@ -267,12 +271,36 @@ export default function App() {
               onRefrescar={cargarDatosEstudio}
             />
           )}
-          {vista === 'marca' && <BibliotecaMarcaView />}
+          {vista === 'marca' && (
+            <BibliotecaMarcaView
+              onSeleccionarAvatar={(id) => {
+                setAvatarPreseleccionado(id);
+                setVideoSeleccionado(null);
+                setVista('nuevo');
+              }}
+              onSeleccionarVoz={(id) => {
+                setVozPreseleccionada(id);
+                setVideoSeleccionado(null);
+                setVista('nuevo');
+              }}
+            />
+          )}
           {vista === 'creditos' && (
             <ConsumoCreditosView
               creditos={creditos}
               cargando={cargandoCreditos}
               onRefrescar={cargarCreditos}
+              onAbrirVideo={async (videoId) => {
+                try {
+                  const res = await api.obtenerVideo(videoId);
+                  if (res?.video) {
+                    setVideoSeleccionado(res.video);
+                    setVista('nuevo');
+                  }
+                } catch {
+                  // mantener vista actual si el video no existe
+                }
+              }}
             />
           )}
           {vista === 'config' && (

@@ -27,6 +27,8 @@ export default function NuevoVideoView({
   usuario,
   catalogos,
   videoInicial = null,
+  vozPreseleccionada = '',
+  avatarPreseleccionado = '',
   onVideoActualizado,
   onRefrescarCreditos,
 }) {
@@ -34,8 +36,8 @@ export default function NuevoVideoView({
   const [titulo, setTitulo] = useState('Atención al cliente – Módulo 3');
   const [curso, setCurso] = useState('Atención al cliente');
   const [plantillaMarca, setPlantillaMarca] = useState('Academia · Institucional');
-  const [voiceId, setVoiceId] = useState(catalogos.voces?.[0]?.voice_id || '');
-  const [avatarId, setAvatarId] = useState(catalogos.avatares?.[0]?.avatar_id || '');
+  const [voiceId, setVoiceId] = useState(vozPreseleccionada || catalogos.voces?.[0]?.voice_id || '');
+  const [avatarId, setAvatarId] = useState(avatarPreseleccionado || catalogos.avatares?.[0]?.avatar_id || '');
   const [guion, setGuion] = useState(GUION_EJEMPLO);
   const [indicaciones, setIndicaciones] = useState('Deja el banner del módulo al inicio y usa disoluciones suaves entre escenas.');
 
@@ -69,6 +71,24 @@ export default function NuevoVideoView({
     if (!voiceId && catalogos.voces?.length) setVoiceId(catalogos.voces[0].voice_id);
     if (!avatarId && catalogos.avatares?.length) setAvatarId(catalogos.avatares[0].avatar_id);
   }, [catalogos]);
+
+  useEffect(() => {
+    if (vozPreseleccionada) {
+      setVoiceId(vozPreseleccionada);
+      setPaso(1);
+      const vozObj = (catalogos.voces || []).find((v) => v.voice_id === vozPreseleccionada);
+      setMensajeOk(`Voz preseleccionada desde Biblioteca de marca: ${vozObj?.name || vozPreseleccionada}.`);
+    }
+  }, [vozPreseleccionada]);
+
+  useEffect(() => {
+    if (avatarPreseleccionado) {
+      setAvatarId(avatarPreseleccionado);
+      setPaso(1);
+      const avObj = (catalogos.avatares || []).find((a) => a.avatar_id === avatarPreseleccionado);
+      setMensajeOk(`Avatar preseleccionado desde Biblioteca de marca: ${avObj?.avatar_name || avatarPreseleccionado}.`);
+    }
+  }, [avatarPreseleccionado]);
 
   useEffect(() => {
     if (videoInicial) {
