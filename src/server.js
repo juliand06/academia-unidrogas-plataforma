@@ -42,8 +42,8 @@ app.use(
         defaultSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-        imgSrc: ["'self'", 'data:', 'blob:'],
-        mediaSrc: ["'self'", 'blob:'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://files2.heygen.ai', 'https://resource2.heygen.ai'],
+        mediaSrc: ["'self'", 'blob:', 'https://storage.googleapis.com', 'https://api.elevenlabs.io'],
       },
     },
   })

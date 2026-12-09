@@ -8,6 +8,8 @@
 //   - POST /api/estudio/integraciones/probar/:proveedor
 // ============================================================================
 
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
@@ -19,6 +21,69 @@ const edicionService = require('../services/edicion.service');
 const remotionService = require('../services/remotion.service');
 const { analizarLecturaMaquina } = require('../services/guion-etiquetas.service');
 const { requerirRol } = require('../middlewares/auth.middleware');
+
+const CARPETA_EDICION_BASE = path.join(__dirname, '..', '..', 'assets', 'edicion-base');
+const CARPETA_ASSETS = path.join(__dirname, '..', '..', 'assets');
+
+const MAPA_ARCHIVOS_BASE = {
+  logo_principal: 'logo-principal.png',
+  logo_blanco: 'logo-academia-blanco.png',
+  fuente_titulos: 'Poppins-Bold.ttf',
+  fuente_texto: 'Poppins-Regular.ttf',
+  cortinilla_entrada: 'cortinilla-2.mp4',
+  cortinilla_salida: 'cortinilla-1.mp4',
+  tomas_apoyo: 'fondo-3.mp4',
+};
+
+function clasificarArchivo(nombre) {
+  const ext = path.extname(nombre).toLowerCase();
+  if (['.png', '.jpg', '.jpeg', '.webp', '.svg'].includes(ext)) return 'imagen';
+  if (['.mp4', '.mov', '.webm'].includes(ext)) return 'video';
+  if (['.mp3', '.wav', '.ogg'].includes(ext)) return 'audio';
+  if (['.ttf', '.otf', '.woff2'].includes(ext)) return 'fuente';
+  return 'archivo';
+}
+
+function leerArchivosRealesMarca() {
+  const lista = [];
+  if (fs.existsSync(CARPETA_EDICION_BASE)) {
+    const entries = fs.readdirSync(CARPETA_EDICION_BASE);
+    for (const nombre of entries) {
+      const ruta = path.join(CARPETA_EDICION_BASE, nombre);
+      const st = fs.statSync(ruta);
+      if (!st.isFile()) continue;
+      const tipoMedia = clasificarArchivo(nombre);
+      let categoria = 'Otros';
+      if (/logo/i.test(nombre)) categoria = 'Logos';
+      else if (/cortinilla/i.test(nombre)) categoria = 'Cortinillas';
+      else if (/fondo/i.test(nombre)) categoria = 'Fondos';
+      else if (/aviso/i.test(nombre)) categoria = 'Aviso Legal';
+      else if (/musica/i.test(nombre)) categoria = 'Música';
+      else if (/poppins/i.test(nombre)) categoria = 'Tipografía';
+      else if (/camila/i.test(nombre)) categoria = 'Presentadora';
+
+      lista.push({
+        nombre,
+        categoria,
+        tipoMedia,
+        pesoMB: Number((st.size / (1024 * 1024)).toFixed(2)),
+        url: `/api/estudio/marca/archivo/${encodeURIComponent(nombre)}`,
+      });
+    }
+  }
+  const uni3d = path.join(CARPETA_ASSETS, 'personaje-unidrogas-3d.jpg');
+  if (fs.existsSync(uni3d)) {
+    const st = fs.statSync(uni3d);
+    lista.push({
+      nombre: 'personaje-unidrogas-3d.jpg',
+      categoria: 'Presentadora',
+      tipoMedia: 'imagen',
+      pesoMB: Number((st.size / (1024 * 1024)).toFixed(2)),
+      url: '/api/estudio/marca/archivo/personaje-unidrogas-3d.jpg',
+    });
+  }
+  return lista;
+}
 
 function enmascararClave(valor) {
   if (!valor || valor.startsWith('pega_aqui')) return null;
@@ -60,13 +125,100 @@ router.get('/creditos', async (req, res, next) => {
   }
 });
 
-// Biblioteca de marca: listar recursos
-router.get('/marca', (req, res, next) => {
+// Servir archivos reales de Biblioteca de Marca (EDICIÓN BASE) con soporte Range para video/audio
+router.get('/marca/archivo/:nombre', (req, res) => {
+  const seguro = path.basename(String(req.params.nombre || ''));
+  let ruta = path.join(CARPETA_EDICION_BASE, seguro);
+  if (!fs.existsSync(ruta)) {
+    ruta = path.join(CARPETA_ASSETS, seguro);
+  }
+  if (!seguro || !fs.existsSync(ruta)) {
+    return res.status(404).json({ ok: false, error: 'Archivo de marca no encontrado.' });
+  }
+
+  const ext = path.extname(seguro).toLowerCase();
+  const mimeMap = {
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.svg': 'image/svg+xml',
+    '.mp4': 'video/mp4',
+    '.mov': 'video/quicktime',
+    '.mp3': 'audio/mpeg',
+    '.ttf': 'font/ttf',
+    '.otf': 'font/otf',
+  };
+  const contentType = mimeMap[ext] || 'application/octet-stream';
+  const stat = fs.statSync(ruta);
+  const range = req.headers.range;
+
+  if (range) {
+    const [iniStr, finStr] = range.replace(/bytes=/, '').split('-');
+    const inicio = Number.parseInt(iniStr, 10);
+    const fin = finStr ? Number.parseInt(finStr, 10) : stat.size - 1;
+    res.writeHead(206, {
+      'Content-Range': `bytes ${inicio}-${fin}/${stat.size}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': fin - inicio + 1,
+      'Content-Type': contentType,
+    });
+    return fs.createReadStream(ruta, { start: inicio, end: fin }).pipe(res);
+  }
+
+  res.writeHead(200, {
+    'Content-Length': stat.size,
+    'Content-Type': contentType,
+    'Accept-Ranges': 'bytes',
+  });
+  return fs.createReadStream(ruta).pipe(res);
+});
+
+// Biblioteca de marca conectada: insumos reales de disco + avatares HeyGen + voces ElevenLabs + saldos
+router.get('/marca', async (req, res, next) => {
   try {
-    const recursos = db.prepare('SELECT * FROM recursos_marca ORDER BY id ASC').all();
-    res.json({ ok: true, recursos });
+    const archivosReales = leerArchivosRealesMarca();
+    const mapaArchivos = new Map(archivosReales.map((a) => [a.nombre, a]));
+    const recursosDb = db.prepare('SELECT * FROM recursos_marca ORDER BY id ASC').all();
+
+    const recursos = recursosDb.map((r) => {
+      const nombreAsociado = r.archivo || MAPA_ARCHIVOS_BASE[r.codigo] || null;
+      const real = nombreAsociado ? mapaArchivos.get(nombreAsociado) : null;
+      return {
+        ...r,
+        archivoReal: real?.nombre || nombreAsociado,
+        urlArchivo: real?.url || null,
+        tipoMedia: real?.tipoMedia || null,
+        pesoMB: real?.pesoMB ?? null,
+      };
+    });
+
+    const incluirApis = req.query.completo === '1';
+    if (!incluirApis) {
+      return res.json({ ok: true, recursos, archivosReales });
+    }
+
+    const [vocesRes, avataresRes, saldoEleven, saldoHeygen] = await Promise.all([
+      elevenlabsService.obtenerVoces().catch(() => ({ modo: 'error', voces: [] })),
+      heygenService.obtenerAvatares().catch(() => ({ modo: 'error', avatares: [] })),
+      elevenlabsService.obtenerSaldoElevenLabs().catch(() => ({ conectado: false })),
+      heygenService.obtenerSaldoHeyGen().catch(() => ({ conectado: false })),
+    ]);
+
+    return res.json({
+      ok: true,
+      recursos,
+      archivosReales,
+      avatares: avataresRes.avatares || [],
+      voces: vocesRes.voces || [],
+      saldos: {
+        elevenlabs: saldoEleven,
+        heygen: saldoHeygen,
+        remotion: remotionService.probarConexionRemotion(),
+      },
+    });
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 
