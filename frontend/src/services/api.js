@@ -99,6 +99,7 @@ export const api = {
   obtenerCreditos: () => request('/api/estudio/creditos'),
   validarGuion: (guion) => request('/api/estudio/validar-guion', { method: 'POST', body: JSON.stringify({ guion }) }),
   listarMarca: () => request('/api/estudio/marca'),
+  listarMarcaCompleto: () => request('/api/estudio/marca?completo=1'),
   crearRecursoMarca: (payload) => request('/api/estudio/marca', { method: 'POST', body: JSON.stringify(payload) }),
   obtenerIntegraciones: () => request('/api/estudio/integraciones'),
   probarIntegracion: (proveedor) =>
